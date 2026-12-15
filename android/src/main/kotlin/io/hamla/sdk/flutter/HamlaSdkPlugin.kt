@@ -1,0 +1,115 @@
+package io.hamla.sdk.flutter
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.PluginRegistry
+import io.hamla.sdk.Hamla
+
+/** Passes the Dart `Hamla` calls to Hamla's Android SDK, unchanged. */
+class HamlaSdkPlugin :
+    FlutterPlugin,
+    MethodChannel.MethodCallHandler,
+    ActivityAware,
+    PluginRegistry.NewIntentListener,
+    PluginRegistry.RequestPermissionsResultListener {
+
+    private lateinit var channel: MethodChannel
+    private lateinit var context: Context
+    private var binding: ActivityPluginBinding? = null
+    private var pendingPermission: MethodChannel.Result? = null
+
+    override fun onAttachedToEngine(flutter: FlutterPlugin.FlutterPluginBinding) {
+        context = flutter.applicationContext
+        channel = MethodChannel(flutter.binaryMessenger, "io.hamla.sdk")
+        channel.setMethodCallHandler(this)
+    }
+
+    override fun onDetachedFromEngine(flutter: FlutterPlugin.FlutterPluginBinding) {
+        channel.setMethodCallHandler(null)
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "start" -> {
+                val businessId = call.argument<String>("businessId")
+                    ?: return result.error("bad_arguments", "Hamla.start needs a business id", null)
+                val apiBase = call.argument<String>("apiBase")
+                val debugLogs = call.argument<Boolean>("debugLogs") ?: false
+                if (apiBase != null) Hamla.init(context, businessId, apiBase, debugLogs) else Hamla.init(context, businessId, debugLogs = debugLogs)
+                // Dart starts after the first screen: count a tap that launched the app.
+                binding?.activity?.let { Hamla.handleIntent(it, it.intent) }
+                result.success(null)
+            }
+            "identify" -> {
+                Hamla.identify(call.argument("userId"), call.argument("email"), call.argument("phone"), call.argument("name"))
+                result.success(null)
+            }
+            "track" -> {
+                val event = call.argument<String>("event") ?: return result.error("bad_arguments", "Hamla.track needs an event name", null)
+                Hamla.track(event, call.argument<Map<String, Any?>>("properties") ?: emptyMap())
+                result.success(null)
+            }
+            "reset" -> {
+                Hamla.reset()
+                result.success(null)
+            }
+            "requestPushPermission" -> requestPermission(result)
+            "doctor" -> {
+                // The doctor reads settings and saved state; keep it off the UI thread.
+                Thread {
+                    val report = Hamla.doctor()
+                    binding?.activity?.runOnUiThread { result.success(mapOf("ok" to report.ok, "text" to report.toString())) }
+                        ?: result.success(mapOf("ok" to report.ok, "text" to report.toString()))
+                }.start()
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun requestPermission(result: MethodChannel.Result) {
+        val activity: Activity? = binding?.activity
+        val needsAsking = Hamla.isStarted && Build.VERSION.SDK_INT >= 33 && activity != null &&
+            activity.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (!needsAsking || pendingPermission != null) {
+            result.success(Hamla.notificationsAllowed())
+            return
+        }
+        pendingPermission = result
+        Hamla.requestPushPermission(activity!!)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
+        if (requestCode != Hamla.PERMISSION_REQUEST_CODE) return false
+        pendingPermission?.success(Hamla.notificationsAllowed())
+        pendingPermission = null
+        return true
+    }
+
+    override fun onNewIntent(intent: Intent): Boolean {
+        binding?.activity?.let { Hamla.handleIntent(it, intent) }
+        return false
+    }
+
+    override fun onAttachedToActivity(activityBinding: ActivityPluginBinding) {
+        binding = activityBinding
+        activityBinding.addOnNewIntentListener(this)
+        activityBinding.addRequestPermissionsResultListener(this)
+    }
+
+    override fun onDetachedFromActivity() {
+        binding?.removeOnNewIntentListener(this)
+        binding?.removeRequestPermissionsResultListener(this)
+        binding = null
+    }
+
+    override fun onReattachedToActivityForConfigChanges(activityBinding: ActivityPluginBinding) = onAttachedToActivity(activityBinding)
+    override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+}

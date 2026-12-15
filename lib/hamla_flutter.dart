@@ -1,0 +1,96 @@
+/// Hamla in a Flutter app: push from Hamla's campaigns, who the person is,
+/// and what they do. A thin layer over Hamla's native iOS and Android SDKs,
+/// so pushes, taps and the event queue behave exactly as in a native app.
+///
+/// ```dart
+/// void main() {
+///   WidgetsFlutterBinding.ensureInitialized();
+///   Hamla.start('<businessId>');
+///   runApp(const MyApp());
+/// }
+///
+/// await Hamla.identify(userId: user.id, email: user.email); // after sign-in
+/// await Hamla.requestPushPermission();                     // when the person sees why
+/// print(await Hamla.doctor());                             // what is missing, and the fix
+/// ```
+///
+/// The native setup (Firebase on Android, the Push capability and the
+/// Notification Service Extension on iOS) is in AGENTS.md.
+library;
+
+import 'package:flutter/services.dart';
+
+/// What `Hamla.doctor()` found: [ok] when push is ready, and [text], the
+/// checklist with the exact fix for each line that fails.
+class HamlaDoctorReport {
+  const HamlaDoctorReport({required this.ok, required this.text});
+
+  final bool ok;
+  final String text;
+
+  @override
+  String toString() => text;
+}
+
+class Hamla {
+  Hamla._();
+
+  static const MethodChannel _channel = MethodChannel('io.hamla.sdk');
+
+  /// Start Hamla. Call once, before `runApp`.
+  ///
+  /// [apiBase] is only for testing against another Hamla server.
+  /// [debugLogs] prints every request, each line starting "[Hamla]".
+  static Future<void> start(String businessId, {String? apiBase, bool debugLogs = false}) =>
+      _channel.invokeMethod('start', {
+        'businessId': businessId,
+        if (apiBase != null) 'apiBase': apiBase,
+        'debugLogs': debugLogs,
+      });
+
+  /// Who is using the app, as soon as you know (sign-in, sign-up). Pass the
+  /// app's own id for the person as [userId] whenever you have it: it is the
+  /// strongest link and never merges two people who share an email.
+  static Future<void> identify({String? userId, String? email, String? phone, String? name}) {
+    final any = [userId, email, phone].any((v) => v != null && v.trim().isNotEmpty);
+    if (!any) throw ArgumentError('Hamla.identify needs userId, email or phone');
+    return _channel.invokeMethod('identify', {
+      if (userId != null) 'userId': userId,
+      if (email != null) 'email': email,
+      if (phone != null) 'phone': phone,
+      if (name != null) 'name': name,
+    });
+  }
+
+  /// Something the person did that matters to the business: "signed_up",
+  /// "booked", "subscribed". Property values are text, numbers or true/false.
+  static Future<void> track(String event, [Map<String, Object> properties = const {}]) {
+    final name = event.trim();
+    if (name.isEmpty || name.length > 100) {
+      throw ArgumentError('Hamla.track needs an event name of 1 to 100 characters');
+    }
+    for (final entry in properties.entries) {
+      final v = entry.value;
+      if (v is! String && v is! num && v is! bool) {
+        throw ArgumentError('Hamla.track property "${entry.key}" must be text, a number or true/false');
+      }
+    }
+    return _channel.invokeMethod('track', {'event': name, 'properties': properties});
+  }
+
+  /// The person signed out, or hands the phone to someone else. Pushes stop
+  /// going to them on this phone, and the phone starts over as no one.
+  static Future<void> reset() => _channel.invokeMethod('reset');
+
+  /// Ask the person to allow notifications. Ask when they can see why (after
+  /// they book, buy or save something), not on first launch. Returns whether
+  /// notifications are allowed now.
+  static Future<bool> requestPushPermission() async =>
+      (await _channel.invokeMethod<bool>('requestPushPermission')) ?? false;
+
+  /// Every condition push needs, with the fix for each one that fails.
+  static Future<HamlaDoctorReport> doctor() async {
+    final result = await _channel.invokeMapMethod<String, Object?>('doctor');
+    return HamlaDoctorReport(ok: result?['ok'] == true, text: (result?['text'] as String?) ?? 'Hamla: no answer from the native SDK.');
+  }
+}
