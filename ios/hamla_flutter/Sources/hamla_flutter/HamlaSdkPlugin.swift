@@ -48,6 +48,8 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
                 ? { [channel] url in channel.invokeMethod("link", arguments: url.absoluteString) }
                 : nil
             result(nil)
+        case "installId":
+            result(Hamla.installId)
         case "reset":
             Hamla.reset()
             result(nil)

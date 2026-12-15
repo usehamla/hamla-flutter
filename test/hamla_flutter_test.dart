@@ -14,6 +14,8 @@ void main() {
       switch (call.method) {
         case 'requestPushPermission':
           return true;
+        case 'installId':
+          return 'app-62897166-9beb-43e8-a23e-794ce0e33869';
         case 'doctor':
           return {'ok': false, 'text': 'Hamla: push is not ready yet.\n  ✗ Token: no push token yet'};
       }
@@ -31,6 +33,11 @@ void main() {
     await Hamla.identify(userId: 'user-7', name: 'Amina');
     expect(calls.single.arguments, {'userId': 'user-7', 'name': 'Amina'});
     expect(() => Hamla.identify(name: 'Only a name'), throwsArgumentError);
+  });
+
+  test('installId hands back the native id for the app to send to its own server', () async {
+    expect(await Hamla.installId(), 'app-62897166-9beb-43e8-a23e-794ce0e33869');
+    expect(calls.single.method, 'installId');
   });
 
   test('track checks the event name and property values before the native call', () async {

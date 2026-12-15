@@ -80,6 +80,14 @@ class Hamla {
     });
   }
 
+  /// This phone's id for Hamla, or null before [start]. A push meant for one
+  /// person reaches this phone only once the business's own server has said
+  /// the phone is theirs: after sign-in, send this id to your server, and
+  /// your server calls `POST /api/sdk/identify` with your secret key, this id
+  /// as `visitorId` and the person's own id as `platformCustomerId`. A new id
+  /// starts after [reset].
+  static Future<String?> installId() => _channel.invokeMethod<String>('installId');
+
   /// Something the person did that matters to the business: "signed_up",
   /// "booked", "subscribed". Property values are text, numbers or true/false.
   static Future<void> track(String event, [Map<String, Object> properties = const {}]) {

@@ -57,6 +57,7 @@ class HamlaSdkPlugin :
                 Hamla.track(event, call.argument<Map<String, Any?>>("properties") ?: emptyMap())
                 result.success(null)
             }
+            "installId" -> result.success(Hamla.installId())
             "reset" -> {
                 Hamla.reset()
                 result.success(null)
