@@ -61,6 +61,11 @@ class HamlaSdkPlugin :
                 Hamla.reset()
                 result.success(null)
             }
+            "setLinkHandler" -> {
+                // Taps are read on the UI thread, where the channel must be called.
+                Hamla.setLinkHandler(if (call.argument<Boolean>("on") == true) { url -> channel.invokeMethod("link", url) } else null)
+                result.success(null)
+            }
             "requestPushPermission" -> requestPermission(result)
             "doctor" -> {
                 // The doctor reads settings and saved state; keep it off the UI thread.

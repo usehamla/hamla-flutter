@@ -5,9 +5,15 @@ import UIKit
 /// Passes the Dart `Hamla` calls to Hamla's iOS SDK, and the APNs token from
 /// the app delegate, so a Flutter app needs no Swift of its own for Hamla.
 public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
+    private let channel: FlutterMethodChannel
+
+    init(channel: FlutterMethodChannel) {
+        self.channel = channel
+    }
+
     public static func register(with registrar: FlutterPluginRegistrar) {
-        let instance = HamlaSdkPlugin()
         let channel = FlutterMethodChannel(name: "io.hamla.sdk", binaryMessenger: registrar.messenger())
+        let instance = HamlaSdkPlugin(channel: channel)
         registrar.addMethodCallDelegate(instance, channel: channel)
         registrar.addApplicationDelegate(instance)
     }
@@ -35,6 +41,12 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
                 return result(FlutterError(code: "bad_arguments", message: "Hamla.track needs an event name", details: nil))
             }
             Hamla.track(event, properties: args["properties"] as? [String: Any] ?? [:])
+            result(nil)
+        case "setLinkHandler":
+            // Hamla calls the handler on the main queue, where the channel must be called.
+            Hamla.linkHandler = (args["on"] as? Bool ?? false)
+                ? { [channel] url in channel.invokeMethod("link", arguments: url.absoluteString) }
+                : nil
             result(nil)
         case "reset":
             Hamla.reset()

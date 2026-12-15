@@ -37,6 +37,24 @@ class Hamla {
 
   static const MethodChannel _channel = MethodChannel('io.hamla.sdk');
 
+  static void Function(String url)? _linkHandler;
+
+  /// Where a tapped push's link goes. A push always opens this app; without a
+  /// handler its link opens only a screen of this app that declares it (an
+  /// Android intent filter, an iOS URL scheme), never the browser. With a
+  /// handler, every link comes to you to route, for example with your router
+  /// or an in-app browser. Call before [start], so the tap that launched the
+  /// app reaches it too. Pass null to go back to the default.
+  static Future<void> setLinkHandler(void Function(String url)? handler) {
+    _linkHandler = handler;
+    _channel.setMethodCallHandler(handler == null
+        ? null
+        : (call) async {
+            if (call.method == 'link' && call.arguments is String) _linkHandler?.call(call.arguments as String);
+          });
+    return _channel.invokeMethod('setLinkHandler', {'on': handler != null});
+  }
+
   /// Start Hamla. Call once, before `runApp`.
   ///
   /// [apiBase] is only for testing against another Hamla server.

@@ -49,4 +49,22 @@ void main() {
     expect(report.ok, isFalse);
     expect(report.toString(), contains('no push token yet'));
   });
+
+  test('a link handler turns native routing off and gets every tapped link', () async {
+    final links = <String>[];
+    await Hamla.setLinkHandler(links.add);
+    expect(calls.last.method, 'setLinkHandler');
+    expect(calls.last.arguments, {'on': true});
+
+    // The native side hands over a tapped push's link.
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+      'io.hamla.sdk',
+      const StandardMethodCodec().encodeMethodCall(const MethodCall('link', 'https://example.com/offer')),
+      (_) {},
+    );
+    expect(links, ['https://example.com/offer']);
+
+    await Hamla.setLinkHandler(null);
+    expect(calls.last.arguments, {'on': false});
+  });
 }
