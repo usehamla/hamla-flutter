@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hamla_flutter/hamla_flutter.dart';
@@ -38,6 +39,23 @@ void main() {
   test('installId hands back the native id for the app to send to its own server', () async {
     expect(await Hamla.installId(), 'app-62897166-9beb-43e8-a23e-794ce0e33869');
     expect(calls.single.method, 'installId');
+  });
+
+  test('screen sends the name and the deep link, and refuses an empty name', () async {
+    await Hamla.screen(' Product ', link: 'yourapp://item/42');
+    expect(calls.single.method, 'screen');
+    expect(calls.single.arguments, {'name': 'Product', 'link': 'yourapp://item/42'});
+    expect(() => Hamla.screen('  '), throwsArgumentError);
+  });
+
+  test('the observer reports named pages with their path, and skips unnamed routes', () async {
+    final observer = HamlaNavigatorObserver();
+    observer.didPush(MaterialPageRoute<void>(builder: (_) => const SizedBox(), settings: const RouteSettings(name: '/product/42')), null);
+    observer.didPush(MaterialPageRoute<void>(builder: (_) => const SizedBox()), null);
+    await Future<void>.delayed(Duration.zero);
+    expect(calls.map((c) => c.arguments), [
+      {'name': '/product/42', 'link': '/product/42'},
+    ]);
   });
 
   test('track checks the event name and property values before the native call', () async {

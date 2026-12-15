@@ -58,6 +58,11 @@ class HamlaSdkPlugin :
                 result.success(null)
             }
             "installId" -> result.success(Hamla.installId())
+            "screen" -> {
+                val name = call.argument<String>("name") ?: return result.error("bad_arguments", "Hamla.screen needs a name", null)
+                Hamla.screen(name, call.argument("link"))
+                result.success(null)
+            }
             "reset" -> {
                 Hamla.reset()
                 result.success(null)

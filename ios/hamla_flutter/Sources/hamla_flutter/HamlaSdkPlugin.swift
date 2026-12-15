@@ -48,6 +48,12 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
                 ? { [channel] url in channel.invokeMethod("link", arguments: url.absoluteString) }
                 : nil
             result(nil)
+        case "screen":
+            guard let name = args["name"] as? String else {
+                return result(FlutterError(code: "bad_arguments", message: "Hamla.screen needs a name", details: nil))
+            }
+            Hamla.screen(name, link: args["link"] as? String)
+            result(nil)
         case "installId":
             result(Hamla.installId)
         case "reset":

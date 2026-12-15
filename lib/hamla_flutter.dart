@@ -18,6 +18,7 @@
 /// Notification Service Extension on iOS) is in AGENTS.md.
 library;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 /// What `Hamla.doctor()` found: [ok] when push is ready, and [text], the
@@ -104,6 +105,26 @@ class Hamla {
     return _channel.invokeMethod('track', {'event': name, 'properties': properties});
   }
 
+  /// The person opened a screen. [name] says what it is ("Product", "Cart");
+  /// [link] is the deep link that opens this same screen ("yourapp://item/42"
+  /// or "https://example.com/item/42"). Hamla learns the app's screens from
+  /// these and points a push at the one that fits. With named routes,
+  /// [Hamla.observer] calls this for you.
+  static Future<void> screen(String name, {String? link}) {
+    final screen = name.trim();
+    if (screen.isEmpty || screen.length > 100) {
+      throw ArgumentError('Hamla.screen needs a name of 1 to 100 characters');
+    }
+    if (link != null && link.length > 2000) throw ArgumentError('Hamla.screen link is longer than 2,000 characters');
+    return _channel.invokeMethod('screen', {'name': screen, if (link != null && link.trim().isNotEmpty) 'link': link.trim()});
+  }
+
+  /// Reports every named route as a screen: add it to
+  /// `MaterialApp(navigatorObservers: [Hamla.observer])`. A route named
+  /// "/product/42" is reported with that path as its link; give [linkFor] to
+  /// turn a route into the full deep link your app opens ("yourapp://item/42").
+  static final NavigatorObserver observer = HamlaNavigatorObserver();
+
   /// The person signed out, or hands the phone to someone else. Pushes stop
   /// going to them on this phone, and the phone starts over as no one.
   static Future<void> reset() => _channel.invokeMethod('reset');
@@ -119,4 +140,29 @@ class Hamla {
     final result = await _channel.invokeMapMethod<String, Object?>('doctor');
     return HamlaDoctorReport(ok: result?['ok'] == true, text: (result?['text'] as String?) ?? 'Hamla: no answer from the native SDK.');
   }
+}
+
+/// Reports each named route the person lands on through [Hamla.screen].
+/// Routes without a name (dialogs, sheets) are not screens and are skipped.
+class HamlaNavigatorObserver extends NavigatorObserver {
+  HamlaNavigatorObserver({this.linkFor});
+
+  /// Builds the deep link for a route; by default its name when it starts with "/".
+  final String? Function(Route<dynamic> route)? linkFor;
+
+  void _report(Route<dynamic>? route) {
+    final name = route?.settings.name;
+    if (route is! PageRoute || name == null || name.trim().isEmpty || name.length > 100) return;
+    final link = linkFor != null ? linkFor!(route) : (name.startsWith('/') ? name : null);
+    Hamla.screen(name, link: link).catchError((Object _) {});
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _report(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _report(newRoute);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _report(previousRoute);
 }
