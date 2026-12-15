@@ -26,6 +26,8 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
                 return result(FlutterError(code: "bad_arguments", message: "Hamla.start needs a business id", details: nil))
             }
             let debugLogs = args["debugLogs"] as? Bool ?? false
+            // A Flutter app is one view controller; its pages come from Hamla.observer.
+            Hamla.autoScreens = false
             if let base = (args["apiBase"] as? String).flatMap(URL.init(string:)) {
                 Hamla.start(businessId: businessId, apiBase: base, debugLogs: debugLogs)
             } else {

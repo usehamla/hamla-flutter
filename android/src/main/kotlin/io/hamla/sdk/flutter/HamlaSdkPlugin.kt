@@ -43,6 +43,8 @@ class HamlaSdkPlugin :
                     ?: return result.error("bad_arguments", "Hamla.start needs a business id", null)
                 val apiBase = call.argument<String>("apiBase")
                 val debugLogs = call.argument<Boolean>("debugLogs") ?: false
+                // A Flutter app is one Activity; its pages come from Hamla.observer.
+                Hamla.autoScreens = false
                 if (apiBase != null) Hamla.init(context, businessId, apiBase, debugLogs) else Hamla.init(context, businessId, debugLogs = debugLogs)
                 // Dart starts after the first screen: count a tap that launched the app.
                 binding?.activity?.let { Hamla.handleIntent(it, it.intent) }
