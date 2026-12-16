@@ -1,7 +1,7 @@
 // The Flutter plugin around Hamla's Android SDK (github.com/usehamla/hamla-android).
 // Shaped like Flutter's own plugin template, so it builds on AGP 8 and 9.
 group = "io.hamla.sdk.flutter"
-version = "0.1.0"
+version = "0.1.1"
 
 buildscript {
     repositories {
@@ -47,5 +47,5 @@ kotlin {
 }
 
 dependencies {
-    implementation("io.hamla:hamla:0.1.0")
+    implementation("io.hamla:hamla:0.1.1")
 }

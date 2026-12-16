@@ -125,6 +125,15 @@ class Hamla {
   /// turn a route into the full deep link your app opens ("yourapp://item/42").
   static final NavigatorObserver observer = HamlaNavigatorObserver();
 
+  /// The app's own switch for Hamla's pushes, such as "Offers and news" in
+  /// its settings. Off: Hamla stops sending to this phone at once, and the
+  /// app's other notifications are untouched. On again: this phone is
+  /// registered again (if notifications are allowed). Kept across launches.
+  static Future<void> setPushEnabled(bool enabled) => _channel.invokeMethod('setPushEnabled', {'enabled': enabled});
+
+  /// Whether the app's switch for Hamla's pushes is on ([setPushEnabled]).
+  static Future<bool> pushEnabled() async => (await _channel.invokeMethod<bool>('pushEnabled')) ?? false;
+
   /// The person signed out, or hands the phone to someone else. Pushes stop
   /// going to them on this phone, and the phone starts over as no one.
   static Future<void> reset() => _channel.invokeMethod('reset');

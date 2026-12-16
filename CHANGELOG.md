@@ -1,3 +1,10 @@
+## 0.1.1
+
+- Android: pushes keep their picture and buttons while the app is in the background. Hamla now sends them as data only and the SDK draws them (Android SDK 0.1.1).
+- Apps with their own `FirebaseMessagingService` call `Hamla.handleMessage(this, message)`, passing the service.
+- `Hamla.setPushEnabled(false)` turns Hamla's pushes off on this phone (your app's own setting); `Hamla.pushEnabled()` reads it.
+- When pushes are turned off (notifications, Hamla's Android channel, or the switch), Hamla hears why at once: on Android even when a push arrives before the app is opened again.
+
 ## 0.1.0
 
 - First release, over Hamla's native iOS and Android SDKs.

@@ -61,6 +61,11 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
         case "reset":
             Hamla.reset()
             result(nil)
+        case "setPushEnabled":
+            Hamla.setPushEnabled((call.arguments as? [String: Any])?["enabled"] as? Bool ?? true)
+            result(nil)
+        case "pushEnabled":
+            result(Hamla.pushEnabled)
         case "requestPushPermission":
             Hamla.requestPushPermission { granted in result(granted) }
         case "doctor":

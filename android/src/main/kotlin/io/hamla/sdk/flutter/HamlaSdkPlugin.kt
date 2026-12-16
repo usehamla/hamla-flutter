@@ -69,6 +69,11 @@ class HamlaSdkPlugin :
                 Hamla.reset()
                 result.success(null)
             }
+            "setPushEnabled" -> {
+                Hamla.setPushEnabled(call.argument<Boolean>("enabled") ?: true)
+                result.success(null)
+            }
+            "pushEnabled" -> result.success(Hamla.pushEnabled)
             "setLinkHandler" -> {
                 // Taps are read on the UI thread, where the channel must be called.
                 Hamla.setLinkHandler(if (call.argument<Boolean>("on") == true) { url -> channel.invokeMethod("link", url) } else null)

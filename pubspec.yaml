@@ -1,6 +1,6 @@
 name: hamla_flutter
 description: Push from Hamla's campaigns to your Flutter app, plus identify and events. Wraps Hamla's native iOS and Android SDKs.
-version: 0.1.0
+version: 0.1.1
 homepage: https://hamla.io
 repository: https://github.com/usehamla/hamla-flutter
 publish_to: 'none' # until Yassin decides where the SDK is published

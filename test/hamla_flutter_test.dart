@@ -15,6 +15,8 @@ void main() {
       switch (call.method) {
         case 'requestPushPermission':
           return true;
+        case 'pushEnabled':
+          return false;
         case 'installId':
           return 'app-62897166-9beb-43e8-a23e-794ce0e33869';
         case 'doctor':
@@ -73,6 +75,13 @@ void main() {
     final report = await Hamla.doctor();
     expect(report.ok, isFalse);
     expect(report.toString(), contains('no push token yet'));
+  });
+
+  test("the app's own switch for Hamla's pushes reaches the native SDK", () async {
+    await Hamla.setPushEnabled(false);
+    expect(calls.single.method, 'setPushEnabled');
+    expect(calls.single.arguments, {'enabled': false});
+    expect(await Hamla.pushEnabled(), isFalse);
   });
 
   test('a link handler turns native routing off and gets every tapped link', () async {
