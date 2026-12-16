@@ -2,6 +2,8 @@
 
 - In-app messages: Hamla's campaigns can show a message inside the app, on top of a screen (a sheet, a banner or a card) or in a place you add once with `HamlaSlot('home_top')`. Each message is checked by Hamla before it shows, runs in a sealed web view, wears your app's look (`Hamla.setMessageTheme`), and can open one of your screens or ask for push.
 - Views, taps, closes and what a message tracks are reported on its campaign.
+- A message the business approves shows while the app is open: Hamla sends a silent "check now" ping (Android: a Firebase topic the SDK joins, no notification permission needed; iOS: a background push to phones that allowed push, with Background Modes → Remote notifications). Phones also check again on every screen change and every return to the app.
+- A link in a message that points at one of your screens (a deep link) opens that screen and counts as a tap.
 
 ## 0.1.1
 

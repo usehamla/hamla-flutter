@@ -86,6 +86,16 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
                             didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Hamla.setPushToken(deviceToken)
     }
+
+    /// Hamla's silent "check now" push (a message went live or changed).
+    /// Returns false for any other push, so the app's other plugins get it.
+    public func application(_ application: UIApplication,
+                            didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                            fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) -> Bool {
+        guard Hamla.handleRemoteNotification(userInfo) else { return false }
+        completionHandler(.noData)
+        return true
+    }
 }
 
 /// `HamlaSlot('name')` in Dart: a native `HamlaSlotView` whose height Dart follows.
