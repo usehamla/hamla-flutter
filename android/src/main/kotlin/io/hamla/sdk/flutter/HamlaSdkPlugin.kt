@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -82,10 +84,10 @@ class HamlaSdkPlugin :
             "requestPushPermission" -> requestPermission(result)
             "doctor" -> {
                 // The doctor reads settings and saved state; keep it off the UI thread.
+                // The answer must go back on the main thread, also when no screen is attached.
                 Thread {
                     val report = Hamla.doctor()
-                    binding?.activity?.runOnUiThread { result.success(mapOf("ok" to report.ok, "text" to report.toString())) }
-                        ?: result.success(mapOf("ok" to report.ok, "text" to report.toString()))
+                    Handler(Looper.getMainLooper()).post { result.success(mapOf("ok" to report.ok, "text" to report.toString())) }
                 }.start()
             }
             else -> result.notImplemented()

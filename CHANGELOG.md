@@ -6,6 +6,13 @@
 - Android: tapping a push's button also takes the push away, as a tap on its body does.
 - A phone registers again after an SDK update, so Hamla knows which version it can send to.
 - When pushes are turned off (notifications, Hamla's Android channel, or the switch), Hamla hears why at once: on Android even when a push arrives before the app is opened again.
+- Nothing is lost on a bad network: events wait through a Hamla outage or a rate limit (5xx, 408, 429) instead of being dropped, `identify` and `reset` wait too, and all of it is sent when the app comes back to the front.
+- An event stays with the person who was signed in when it happened, also when it is sent after `reset`.
+- Android: two pushes from one campaign each open their own link (both opened the newer one).
+- iOS: a number 1 or 0 from Dart is sent as a number, not true/false; a NaN or infinite property no longer crashes the app; calls on the main thread never wait behind a slow request.
+- Blank `userId`, `email` or `phone` are left out of `identify` instead of being sent empty.
+- `Hamla.observer` never breaks navigation, even when `linkFor` throws or returns a link that is too long.
+- The Android plugin builds in apps on Android Gradle plugin 8 (it failed with "Unresolved reference: kotlin").
 
 ## 0.1.0
 

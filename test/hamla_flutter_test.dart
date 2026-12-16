@@ -101,4 +101,17 @@ void main() {
     await Hamla.setLinkHandler(null);
     expect(calls.last.arguments, {'on': false});
   });
+
+  test('a bad link from linkFor never breaks navigation', () async {
+    final tooLong = HamlaNavigatorObserver(linkFor: (_) => 'yourapp://${'x' * 3000}');
+    final throwing = HamlaNavigatorObserver(linkFor: (_) => throw StateError('no link'));
+    final route = MaterialPageRoute<void>(builder: (_) => const SizedBox(), settings: const RouteSettings(name: '/item'));
+    tooLong.didPush(route, null);
+    throwing.didPush(route, null);
+    await Future<void>.delayed(Duration.zero);
+    expect(calls.map((c) => c.arguments), [
+      {'name': '/item'},
+      {'name': '/item'},
+    ]);
+  });
 }

@@ -162,7 +162,13 @@ class HamlaNavigatorObserver extends NavigatorObserver {
   void _report(Route<dynamic>? route) {
     final name = route?.settings.name;
     if (route is! PageRoute || name == null || name.trim().isEmpty || name.length > 100) return;
-    final link = linkFor != null ? linkFor!(route) : (name.startsWith('/') ? name : null);
+    // Navigation must never fail because of Hamla: a bad link from [linkFor]
+    // (too long, or a throw) reports the screen without it.
+    String? link;
+    try {
+      link = linkFor != null ? linkFor!(route) : (name.startsWith('/') ? name : null);
+    } catch (_) {}
+    if (link != null && link.length > 2000) link = null;
     Hamla.screen(name, link: link).catchError((Object _) {});
   }
 
