@@ -3,7 +3,6 @@ description: Push from Hamla's campaigns to your Flutter app, plus identify and 
 version: 0.1.0
 homepage: https://hamla.io
 repository: https://github.com/usehamla/hamla-flutter
-publish_to: 'none' # until Yassin decides where the SDK is published
 
 environment:
   sdk: ^3.5.0
