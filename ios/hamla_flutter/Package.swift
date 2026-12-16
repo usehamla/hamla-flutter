@@ -5,7 +5,8 @@ import PackageDescription
 let package = Package(
     name: "hamla_flutter",
     platforms: [.iOS("15.0")],
-    products: [.library(name: "hamla_flutter", targets: ["hamla"])],
+    // Flutter looks for the product by the plugin name with dashes.
+    products: [.library(name: "hamla-flutter", targets: ["hamla_flutter"])],
     dependencies: [
         // In this repo. Once the SDK is published, this becomes its public URL.
         .package(name: "Hamla", path: "../../../ios"),
