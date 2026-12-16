@@ -1,3 +1,7 @@
+## 0.2.1
+
+- Push after a reinstall or a new phone: Android and iOS restore an app's saved settings from a backup, and the SDK's came back with the old install's id, push token and registration, so the new install could believe it was already registered and share an id with the old phone. The SDK now keeps a marker where backups never reach; saved state without it starts fresh (new install id, registers its own token, joins message updates again). The app's switch for Hamla's pushes is kept.
+
 ## 0.2.0
 
 - In-app messages: Hamla's campaigns can show a message inside the app, on top of a screen (a sheet, a banner or a card) or in a place you add once with `HamlaSlot('home_top')`. Each message is checked by Hamla before it shows, runs in a sealed web view, wears your app's look (`Hamla.setMessageTheme`), and can open one of your screens or ask for push.

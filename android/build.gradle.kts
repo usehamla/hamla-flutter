@@ -1,7 +1,7 @@
 // The Flutter plugin around Hamla's Android SDK (github.com/usehamla/hamla-android).
 // Builds in apps on AGP 8 and 9 (checked with Flutter 3.38 / AGP 8.11 and the app's Flutter).
 group = "io.hamla.sdk.flutter"
-version = "0.2.0"
+version = "0.2.1"
 
 buildscript {
     repositories {
@@ -49,5 +49,5 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
-    implementation("io.hamla:hamla:0.2.0")
+    implementation("io.hamla:hamla:0.2.1")
 }
