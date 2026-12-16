@@ -1,3 +1,8 @@
+## 0.2.0
+
+- In-app messages: Hamla's campaigns can show a message inside the app, on top of a screen (a sheet, a banner or a card) or in a place you add once with `HamlaSlot('home_top')`. Each message is checked by Hamla before it shows, runs in a sealed web view, wears your app's look (`Hamla.setMessageTheme`), and can open one of your screens or ask for push.
+- Views, taps, closes and what a message tracks are reported on its campaign.
+
 ## 0.1.1
 
 - Android: pushes keep their picture and buttons while the app is in the background. Hamla now sends them as data only and the SDK draws them (Android SDK 0.1.1).

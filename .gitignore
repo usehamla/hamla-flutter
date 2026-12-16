@@ -2,3 +2,10 @@
 build/
 .packages
 pubspec.lock
+# The example's platform folders come from `flutter create .` (see example/README.md)
+example/android/
+example/ios/
+example/test/
+example/.gitignore
+example/.metadata
+example/analysis_options.yaml

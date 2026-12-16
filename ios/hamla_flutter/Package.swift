@@ -8,7 +8,7 @@ let package = Package(
     // Flutter looks for the product by the plugin name with dashes.
     products: [.library(name: "hamla-flutter", targets: ["hamla_flutter"])],
     dependencies: [
-        .package(url: "https://github.com/usehamla/hamla-ios", exact: "0.1.1"),
+        .package(url: "https://github.com/usehamla/hamla-ios", exact: "0.2.0"),
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
     ],
     targets: [

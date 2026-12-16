@@ -1,0 +1,20 @@
+name: hamla_flutter_example
+description: A small shop app that shows Hamla's in-app messages, on top and in a slot.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  hamla_flutter:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

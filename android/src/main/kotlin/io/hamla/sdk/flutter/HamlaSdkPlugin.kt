@@ -32,6 +32,7 @@ class HamlaSdkPlugin :
         context = flutter.applicationContext
         channel = MethodChannel(flutter.binaryMessenger, "io.hamla.sdk")
         channel.setMethodCallHandler(this)
+        flutter.platformViewRegistry.registerViewFactory(SLOT_VIEW_TYPE, SlotFactory(channel))
     }
 
     override fun onDetachedFromEngine(flutter: FlutterPlugin.FlutterPluginBinding) {
@@ -76,6 +77,13 @@ class HamlaSdkPlugin :
                 result.success(null)
             }
             "pushEnabled" -> result.success(Hamla.pushEnabled)
+            "setMessageTheme" -> {
+                Hamla.setMessageTheme(
+                    accent = call.argument("accent"), onAccent = call.argument("onAccent"), surface = call.argument("surface"),
+                    text = call.argument("text"), muted = call.argument("muted"), font = call.argument("font"), radius = call.argument("radius"),
+                )
+                result.success(null)
+            }
             "setLinkHandler" -> {
                 // Taps are read on the UI thread, where the channel must be called.
                 Hamla.setLinkHandler(if (call.argument<Boolean>("on") == true) { url -> channel.invokeMethod("link", url) } else null)
@@ -132,4 +140,20 @@ class HamlaSdkPlugin :
 
     override fun onReattachedToActivityForConfigChanges(activityBinding: ActivityPluginBinding) = onAttachedToActivity(activityBinding)
     override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
+}
+
+private const val SLOT_VIEW_TYPE = "io.hamla.sdk/slot"
+
+/** `HamlaSlot('name')` in Dart: a native [HamlaSlotView] whose height Dart follows. */
+private class SlotFactory(private val channel: MethodChannel) :
+    io.flutter.plugin.platform.PlatformViewFactory(io.flutter.plugin.common.StandardMessageCodec.INSTANCE) {
+    override fun create(context: Context, viewId: Int, args: Any?): io.flutter.plugin.platform.PlatformView {
+        val name = ((args as? Map<*, *>)?.get("name") as? String).orEmpty()
+        val slot = io.hamla.sdk.HamlaSlotView(context, name)
+        slot.onHeightChange = { height -> channel.invokeMethod("slotHeight", mapOf("id" to viewId, "height" to height.toDouble())) }
+        return object : io.flutter.plugin.platform.PlatformView {
+            override fun getView(): android.view.View = slot
+            override fun dispose() { slot.onHeightChange = null }
+        }
+    }
 }

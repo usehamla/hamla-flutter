@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hamla_flutter/hamla_flutter.dart';
@@ -113,5 +114,38 @@ void main() {
       {'name': '/item'},
       {'name': '/item'},
     ]);
+  });
+
+  test('setMessageTheme sends the app look as css values', () async {
+    await Hamla.setMessageTheme(accent: const Color(0xFFE8590C), onAccent: const Color(0xFFFFFFFF), font: ' system-ui ', radius: 16.4);
+    expect(calls.single.method, 'setMessageTheme');
+    expect(calls.single.arguments, {'accent': '#e8590c', 'onAccent': '#ffffff', 'font': 'system-ui', 'radius': '16px'});
+  });
+
+  testWidgets('HamlaSlot follows the height the native slot reports', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    var created = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+      if (call.method == 'create') created++;
+      if (call.method == 'resize') return {'width': (call.arguments as Map)['width'], 'height': (call.arguments as Map)['height']};
+      return call.method == 'create' ? 0 : null;
+    });
+    await tester.pumpWidget(const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Column(children: [HamlaSlot('home_top'), SizedBox(height: 10)]),
+    ));
+    expect(tester.getSize(find.byType(HamlaSlot)).height, 0.5);
+    final viewId = tester.widget<AndroidView>(find.byType(AndroidView));
+    expect(viewId.creationParams, {'name': 'home_top'});
+    // The native side reports the message's height for view 0.
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'io.hamla.sdk',
+      const StandardMethodCodec().encodeMethodCall(const MethodCall('slotHeight', {'id': 0, 'height': 96.0})),
+      (_) {},
+    );
+    await tester.pump();
+    expect(created, 1);
+    expect(tester.getSize(find.byType(HamlaSlot)).height, 96.0);
+    debugDefaultTargetPlatformOverride = null;
   });
 }

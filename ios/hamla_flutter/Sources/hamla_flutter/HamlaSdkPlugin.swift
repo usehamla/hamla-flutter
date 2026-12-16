@@ -16,6 +16,7 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
         let instance = HamlaSdkPlugin(channel: channel)
         registrar.addMethodCallDelegate(instance, channel: channel)
         registrar.addApplicationDelegate(instance)
+        registrar.register(SlotFactory(channel: channel), withId: "io.hamla.sdk/slot")
     }
 
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -66,6 +67,12 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
             result(nil)
         case "pushEnabled":
             result(Hamla.pushEnabled)
+        case "setMessageTheme":
+            Hamla.setMessageTheme(accent: args["accent"] as? String, onAccent: args["onAccent"] as? String,
+                                  surface: args["surface"] as? String, text: args["text"] as? String,
+                                  muted: args["muted"] as? String, font: args["font"] as? String,
+                                  radius: args["radius"] as? String)
+            result(nil)
         case "requestPushPermission":
             Hamla.requestPushPermission { granted in result(granted) }
         case "doctor":
@@ -79,4 +86,31 @@ public final class HamlaSdkPlugin: NSObject, FlutterPlugin {
                             didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         Hamla.setPushToken(deviceToken)
     }
+}
+
+/// `HamlaSlot('name')` in Dart: a native `HamlaSlotView` whose height Dart follows.
+final class SlotFactory: NSObject, FlutterPlatformViewFactory {
+    private let channel: FlutterMethodChannel
+
+    init(channel: FlutterMethodChannel) {
+        self.channel = channel
+    }
+
+    func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol { FlutterStandardMessageCodec.sharedInstance() }
+
+    func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
+        let name = (args as? [String: Any])?["name"] as? String ?? ""
+        let slot = HamlaSlotView(name: name)
+        slot.frame = frame
+        slot.onHeightChange = { [channel] height in
+            channel.invokeMethod("slotHeight", arguments: ["id": viewId, "height": Double(height)])
+        }
+        return SlotPlatformView(slot)
+    }
+}
+
+final class SlotPlatformView: NSObject, FlutterPlatformView {
+    private let slot: HamlaSlotView
+    init(_ slot: HamlaSlotView) { self.slot = slot }
+    func view() -> UIView { slot }
 }
