@@ -8,13 +8,12 @@ let package = Package(
     // Flutter looks for the product by the plugin name with dashes.
     products: [.library(name: "hamla-flutter", targets: ["hamla_flutter"])],
     dependencies: [
-        // In this repo. Once the SDK is published, this becomes its public URL.
-        .package(name: "Hamla", path: "../../../ios"),
+        .package(url: "https://github.com/usehamla/hamla-ios", exact: "0.1.1"),
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
     ],
     targets: [
         .target(name: "hamla_flutter", dependencies: [
-            .product(name: "Hamla", package: "Hamla"),
+            .product(name: "Hamla", package: "hamla-ios"),
             .product(name: "FlutterFramework", package: "FlutterFramework"),
         ]),
     ]

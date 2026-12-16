@@ -18,8 +18,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // Until the SDK is on Maven Central: `gradle publishToMavenLocal` in packages/hamla-app-sdk/android.
-        mavenLocal()
     }
 }
 
